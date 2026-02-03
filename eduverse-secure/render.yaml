@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: eduverse-secure
+    env: docker
+    plan: free
+    autoDeploy: false
+    dockerfilePath: ./eduverse-secure/Dockerfile
+    envVars:
+      - key: PORT
+        value: 5050
+      - key: SESSION_SECRET
+        sync: false
+      - key: APP_USER
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_TTS_API_KEY
+        sync: false
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: NASA_API_KEYS
+        sync: false
+      - key: YOUTUBE_API_KEYS
+        sync: false

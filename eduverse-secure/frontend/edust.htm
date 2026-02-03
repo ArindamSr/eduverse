@@ -1,0 +1,1036 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#00c2a8">
+    <link rel="icon" href="https://frantic-teal-tous5fqrn7.edgeone.app/unnamed.png" sizes="any">
+    <link rel="apple-touch-icon" href="https://frantic-teal-tous5fqrn7.edgeone.app/unnamed.png">
+    <title>EduVerse Studio</title>
+    
+   <script src="https://cdn.tailwindcss.com"></script>
+   <script src="./config.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Firebase Configuration -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <!-- Friendly Rounded Fonts for Login -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+
+    
+    
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <!-- html2canvas for high-quality element capture (used for PDF export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+
+    
+    
+
+    
+
+    
+    <link rel="stylesheet" href="./app.css">
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- Professional Login Screen (matches dashboard theme) -->
+    <div id="login-wrapper" style="background: linear-gradient(-45deg,#1e1b4b,#312e81,#4338ca,#1e1b4b); background-size:400% 400%; animation: gradient 30s ease infinite;">
+        <div class="blob blob-red"></div>
+        <div class="blob blob-blue"></div>
+        <div class="blob blob-mint"></div>
+
+        <div class="clay-container" id="main-card" style="max-width:420px; width:94%; padding:36px;">
+            <div class="flex items-center justify-center mb-4">
+                <img src="https://frantic-teal-tous5fqrn7.edgeone.app/unnamed.png" alt="EduVerse Logo" style="width:84px;height:84px;object-fit:contain;border-radius:12px;box-shadow:0 8px 30px rgba(16,24,40,0.12);"/>
+            </div>
+            <h2 id="welcome-text" class="text-2xl font-extrabold text-white text-center">Welcome to EduVerse</h2>
+            <p class="text-sm opacity-80 text-center mt-2 mb-4">Your AI learning companion - personalized, precise, and professional.</p>
+
+            <!-- User Profile Area (Hidden until login) -->
+            <div id="user-details" class="hidden fade-in text-center">
+                <img id="user-photo" class="avatar-circle mx-auto" src="https://api.dicebear.com/7.x/bottts/svg?seed=EduVerseDefault" alt="User Avatar">
+                <p id="user-name" class="font-bold text-lg text-gray-800 mt-2"></p>
+                <p id="user-email" class="text-sm text-gray-500"></p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-4 space-y-3">
+                <button id="login-button" class="login-action-btn w-full flex items-center justify-center gap-3">
+                    <img src="https://www.gstatic.com/images/branding/product/1x/googleg_32dp.png" alt="G" style="width:18px;height:18px;"/>
+                    <span class="font-semibold">Sign in with Google</span>
+                </button>
+                <button id="continue-button" class="login-action-btn hidden w-full">Continue to App</button>
+                <button id="logout-button-clay" class="login-action-btn hidden w-full">Sign Out</button>
+            </div>
+
+            <div class="mt-5 text-center text-xs opacity-70">By signing in you agree to the EduVerse <a href="#" class="text-primary font-semibold">Terms</a> and <a href="#" class="text-primary font-semibold">Privacy Policy</a>.</div>
+        </div>
+    </div>
+
+    <!-- Profile Setup Modal (Hidden) -->
+    <div id="profile-setup-modal" class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 hidden">
+        <div class="w-full max-w-md p-8 space-y-6 rounded-2xl glassmorphism bg-white">
+            <div class="text-center">
+                <h2 class="text-2xl font-bold">Complete Your Profile</h2>
+                <p class="mt-2 text-sm opacity-80">We need a few more details to personalize your experience.</p>
+            </div>
+            <form id="profile-setup-form" class="space-y-4">
+                <div>
+                    <label for="idol" class="block text-sm font-medium">Your Idol</label>
+                    <input type="text" id="idol" name="idol" required class="w-full px-3 py-2 mt-1 rounded-md input-field focus:outline-none focus:ring-2" style="--tw-ring-color: var(--primary-color);" placeholder="e.g., Nikola Tesla">
+                </div>
+                <div>
+                    <label for="class" class="block text-sm font-medium">Class</label>
+                    <select id="class-select" name="class" required class="w-full px-3 py-2 mt-1 rounded-md input-field focus:outline-none focus:ring-2" style="--tw-ring-color: var(--primary-color);">
+                        <option value="" disabled selected>Select your class</option>
+                        <option value="6">6th</option> <option value="7">7th</option> <option value="8">8th</option>
+                        <option value="9">9th</option> <option value="10">10th</option> <option value="11">11th</option>
+                        <option value="12">12th</option>
+                    </select>
+                </div>
+                <div id="stream-container" class="hidden">
+                    <label for="stream" class="block text-sm font-medium">Stream</label>
+                    <select id="stream-select" name="stream" class="w-full px-3 py-2 mt-1 rounded-md input-field focus:outline-none focus:ring-2" style="--tw-ring-color: var(--primary-color);">
+                        <option value="science">Science</option> <option value="commerce">Commerce</option> <option value="arts">Arts</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity" style="background-color: var(--primary-color);">Finish Setup</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="main-app" class="hidden p-4 sm:p-6 lg:p-8">
+        <header class="dashboard-header">
+            <div class="dash-hero">
+                <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <img id="main-pfp" src="" alt="Profile Picture" class="w-12 h-12 rounded-full object-cover">
+                    <div>
+                        <h1 id="welcome-message" class="text-xl md:text-3xl font-bold"></h1>
+                        <p class="text-sm opacity-70">Your adaptive AI studio for classwork, clarity, and momentum.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch" for="theme-toggle"><input type="checkbox" id="theme-toggle" /><div class="slider round"></div></label>
+                    </div>
+                    <button id="install-btn" class="hidden px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-md" title="Install EduVerse" onclick="promptInstall()">Install App</button>
+                    <button id="dashboard-prem-btn" class="px-3 py-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold rounded-md" title="Open Premium Site" onclick="window.location.href='https://eduverse-prem-op-page.edgeone.app'">
+                        Open Premium Site
+                    </button>
+                    <button id="logout-btn" class="p-2 rounded-full text-red-500 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors" title="Logout">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12" />
+                        </svg>
+                    </button>
+                    </div>
+                </div>
+
+                <div class="dash-banner glassmorphism">
+                    <div>
+                        <h2 class="font-bold">Today's Launch Pad</h2>
+                        <p class="text-sm opacity-80">Ask, explore, and ship your learning with AI precision.</p>
+                    </div>
+                    <div class="dash-pill-row">
+                        <span class="dash-pill">AI Search</span>
+                        <span class="dash-pill">Smart Notes</span>
+                        <span class="dash-pill">Practice Mode</span>
+                        <span class="dash-pill">Study Planner</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dash-live">
+                <div id="nasa-card" class="p-4 rounded-2xl glassmorphism fade-in flex flex-col md:flex-row items-center gap-4 cursor-pointer">
+                 <div id="nasa-loader" class="flex items-center justify-center w-24 h-24 bg-gray-300/50 dark:bg-gray-700/50 rounded-lg animate-pulse flex-shrink-0">
+                     <svg class="w-8 h-8 text-gray-200 dark:text-gray-600" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 18"><path d="M18 0H2a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2Zm-5.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm4.376 10.481A1 1 0 0 1 16 15H4a1 1 0 0 1-.895-1.447l3.5-7A1 1 0 0 1 7.468 6a.965.965 0 0 1 .9.5l2.775 4.757 1.546-1.887a1 1 0 0 1 1.618.1l2.541 4a1 1 0 0 1 .028 1.011Z"/></svg>
+                 </div>
+                 <img id="nasa-image" src="" alt="NASA Picture of the Day" class="w-24 h-24 object-cover rounded-lg hidden flex-shrink-0">
+                 <div class="w-full">
+                     <h2 id="nasa-title" class="font-bold text-lg">Hold tight - pulling NASA's daily image...</h2>
+                     <p id="nasa-explanation" class="text-sm mt-1 opacity-80 max-h-16 overflow-y-auto no-scrollbar"></p>
+                 </div>
+            </div>
+
+            <div class="glassmorphism rounded-lg p-3 ticker-wrap fade-in" style="animation-delay: 0.1s;">
+                 <div id="news-ticker" class="ticker-move"><span class="ticker-item opacity-50">Science headlines are loading...</span></div>
+            </div>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <div class="dash-left">
+                <section id="edu-search" class="glassmorphism p-6 rounded-2xl fade-in" style="animation-delay: 0.2s;">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xl font-bold">Ask Studio</h2>
+                    <span class="text-xs font-semibold px-2 py-1 rounded-full" style="background: rgba(0,194,168,0.15); color: var(--ink);">AI Powered</span>
+                </div>
+                <p class="text-sm opacity-70 mb-4">Drop a question, a problem, or a topic. Get structured answers, formulas, and clarity.</p>
+                <form id="search-form" class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="search-input" placeholder="Ask a question, paste a problem, or describe a topic..." class="w-full px-4 py-2 rounded-md input-field focus:outline-none focus:ring-2" style="--tw-ring-color: var(--primary-color);" required>
+                    <button type="submit" id="search-button" class="px-6 py-2 text-white font-semibold rounded-md shadow-md hover:opacity-90 transition-opacity flex items-center justify-center" style="background-color: var(--primary-color);">
+                        <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span>Search</span>
+                    </button>
+                    <button type="button" id="cancel-button" class="px-4 py-2 bg-red-500 text-white font-semibold rounded-md shadow-md hover:bg-red-600 transition-colors hidden">Cancel</button>
+                    <button type="button" id="export-search-pdf-btn" class="px-4 py-2 bg-green-600 text-white font-semibold rounded-md shadow-md hover:bg-green-700 transition-colors hidden">Export PDF</button>
+                </form>
+                <div id="search-result" class="mt-4 p-4 rounded-md min-h-[50px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                
+                <!-- Deep Insight Section -->
+                <div id="deep-insight-section" class="mt-6 pt-6 border-t hidden" style="border-color: var(--input-border-color);">
+                    <h3 class="text-lg font-bold mb-4 text-center">Momentum Snapshot</h3>
+                    <div id="insight-content" class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                        <div class="p-3 rounded-lg" style="background-color: var(--input-bg-color);">
+                            <p class="text-2xl font-bold" id="insight-papers">0</p>
+                            <p class="text-sm opacity-80">Papers Attempted</p>
+                        </div>
+                        <div class="p-3 rounded-lg" style="background-color: var(--input-bg-color);">
+                            <p class="text-2xl font-bold" id="insight-evals">0</p>
+                            <p class="text-sm opacity-80">Copies Evaluated</p>
+                        </div>
+                        <div class="p-3 rounded-lg col-span-2 md:col-span-1" style="background-color: var(--input-bg-color);">
+                            <p class="text-2xl font-bold" id="insight-stress">N/A</p>
+                            <p class="text-sm opacity-80">Avg. Stress Score</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <p class="text-lg font-semibold">Effort Score</p>
+                        <p class="text-5xl font-bold my-2" id="insight-hard-work" style="color: var(--primary-color);">0</p>
+                        <p class="text-xs opacity-70 max-w-sm mx-auto">This score reflects your effort based on papers attempted, evaluations, and stress levels.</p>
+                    </div>
+                    <button id="export-insight-btn" class="mt-6 w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center hover:opacity-90 transition-opacity" style="background-color: #16a34a;">
+                        Export Insight
+                    </button>
+                </div>
+            </section>
+            
+            <div class="mode-grid">
+                <button id="knowledge-hub-btn" class="mode-card fade-in" style="animation-delay: 0.3s;">
+                    <div class="mode-title">Knowledge Hub</div>
+                    <div class="mode-desc">Concepts, diagrams, videos, and question sets - all in one studio.</div>
+                    <span class="mode-cta">Enter Hub -></span>
+                </button>
+                <button id="student-helper-btn" class="mode-card fade-in" style="animation-delay: 0.4s;">
+                    <div class="mode-title" id="student-helper-label">Student Helper</div>
+                    <div class="mode-desc">Evaluation, schedules, stress insights, and performance tracking.</div>
+                    <span class="mode-cta">Open Helper -></span>
+                </button>
+            </div>
+
+            </div>
+
+            <div class="dash-right">
+                <!-- Daily Inspiration Quote Card - Attractive & Centered -->
+                <div id="daily-quotes-card" class="glassmorphism rounded-2xl fade-in overflow-hidden cursor-pointer transition-all duration-300 group backdrop-blur-md" style="animation-delay: 0.5s;">
+                    <div class="p-6 space-y-4 text-center">
+                    <!-- Decorative Quote Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-6 h-6 mx-auto opacity-40 group-hover:opacity-60 transition-opacity">
+                        <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.3-2-2.75-.75-.25-2-.75-4-.75-3 0-5 1.5-5 4 0 1.5.75 3 1.5 4-.75 1-1.5 2.25-1.5 3.75 0 1.5.75 2.5 2 2.5 1 0 1.5.75 1.5 1.5 0 .75-.75 1.75-2 1.75-1.5 0-2-.75-2-2 0-1.5.75-2 1.5-3 1.5-4 1.5-4 1.5-5 0-2.5-1-3.5-2-4 "/>
+                    </svg>
+                    
+                    <!-- Quote Text - Large and Beautiful -->
+                    <div id="quote-text" class="line-clamp-3">
+                        <div class="skeleton skeleton-title" style="width:70%; margin:0 auto 12px;"></div>
+                        <div class="skeleton skeleton-line" style="width:90%; margin:0 auto 6px;"></div>
+                        <div class="skeleton skeleton-line" style="width:80%; margin:0 auto 6px;"></div>
+                    </div>
+                    
+                    <!-- Divider -->
+                    <div class="h-px bg-gradient-to-r from-transparent via-current to-transparent opacity-30"></div>
+                    
+                    <!-- Author and Refresh -->
+                    <div class="flex items-center justify-center gap-3">
+                        <span class="text-xs font-semibold opacity-70">- <span id="idol-name-quote" class="text-primary font-bold">Your Idol</span></span>
+                        <button id="refresh-quote-btn" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-all active:scale-95" title="New Quote">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 group-hover:rotate-180 transition-transform duration-500">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <p class="text-xs opacity-50 pt-2">Updated <span id="update-time">just now</span></p>
+                </div>
+                </div>
+            </div>
+        </main>
+        <footer class="mt-12 -mx-4 sm:-mx-6 lg:-mx-8 -mb-4 sm:-mb-6 lg:-mb-8 border-t border-gray-700/50 bg-gray-900/95 backdrop-blur-xl text-gray-300 relative overflow-hidden">
+        
+        <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-80"></div>
+
+        <div class="w-full px-6 py-12 md:px-12 lg:px-20">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                
+                <div class="space-y-4">
+                    <h2 class="text-3xl font-bold text-white tracking-wider">
+                        EDUVERSE
+                    </h2>
+                    <p class="text-sm text-gray-400 leading-relaxed max-w-sm">
+                        Your personal AI-powered learning companion. Integrating smart tools to simplify student life.
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <span class="px-3 py-1 text-xs font-mono bg-blue-900/30 border border-blue-800 rounded-full text-blue-300 flex items-center gap-2">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span> Systems Online
+                        </span>
+                        <span class="px-3 py-1 text-xs font-mono bg-amber-900/30 border border-amber-800 rounded-full text-amber-300">
+                            v1.0.0 Beta
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="text-white font-semibold uppercase tracking-widest text-xs">Contact Us</h3>
+                    <div class="flex items-center gap-3 group">
+                        <div class="p-2 rounded-lg bg-gray-800 group-hover:bg-blue-900/50 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium tracking-wide break-all">eduverse.official0704@gmail.com</span>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                        Reach out for support, feedback, or collaboration.
+                    </p>
+                </div>
+
+                <div class="p-6 rounded-xl bg-gradient-to-br from-gray-800/50 to-gray-900/50 border border-gray-700/50 relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 w-20 h-20 bg-blue-600/20 blur-2xl rounded-full"></div>
+                    <p class="text-sm italic text-gray-400 relative z-10">
+                        "Education is the passport to the future, for tomorrow belongs to those who prepare for it today."
+                    </p>
+                    <div class="mt-4 h-1 w-12 bg-blue-600 rounded-full"></div>
+                </div>
+
+            </div>
+
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col items-center justify-center text-center">
+                
+                <p class="text-base md:text-lg flex items-center gap-2 font-medium text-gray-300">
+                    Made with 
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500 animate-pulse fill-current" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                     by 
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-teal-400 via-amber-400 to-orange-400 font-bold tracking-wider">
+                        ARINDAM SRIVASTAVA 
+                    </span>
+                </p>
+
+                <p class="text-xs text-gray-600 mt-2">&copy; 2024 EduVerse. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    </div>
+    
+    
+    <!-- Knowledge Hub Screen -->
+    <div id="knowledge-hub-screen" class="hidden p-4 sm:p-6 lg:p-8">
+        <header class="screen-header mb-6">
+            <button id="back-to-main-btn-kh" class="py-2 px-4 font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity glassmorphism">
+                &larr; Back to Home
+            </button>
+            <h1 class="text-2xl md:text-3xl font-bold">Knowledge Hub</h1>
+        </header>
+        <main class="space-y-6">
+            <!-- Creative Conceptualizer -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden">
+                <button id="concept-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">Creative Conceptualizer</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="concept-content" class="px-6 pb-6 hidden space-y-4">
+                    <form id="concept-form" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="concept-input" placeholder="Enter a topic..." class="w-full px-4 py-2 rounded-md input-field" required>
+                        <button type="submit" id="concept-button" class="px-6 py-2 text-white font-semibold rounded-md shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Explain</span>
+                        </button>
+                    </form>
+                    <div id="concept-result" class="p-4 rounded-md min-h-[50px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                    <button id="visualize-btn" class="hidden py-2 px-4 text-white font-semibold rounded-lg shadow-md" style="background-color: var(--primary-color);">Visualize This &rarr;</button>
+                </div>
+            </div>
+            
+            <!-- AI Diagram Maker -->
+            <div id="diagram-section" class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.1s;">
+                 <button id="diagram-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">Image Search (Google CSE)</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                 <div id="diagram-content" class="px-6 pb-6 hidden space-y-4">
+                     <p class="text-sm opacity-80">Type the name of the diagram or image you need (e.g., "Plant Cell Labeled Diagram") and press Enter.</p>
+                     
+                     <div class="p-4 rounded-lg" style="background-color: rgba(255,255,255,0.5);">
+                        <div class="gcse-searchbox" 
+                             data-gname="student-diagram-search" 
+                             data-cx="359c365f69f294fda">
+                        </div>
+                        
+                        <div class="mt-4 p-2 rounded-lg min-h-[400px]" style="background-color: rgba(255,255,255,0.3);">
+                            <div class="gcse-searchresults" 
+                                 data-gname="student-diagram-search" 
+                                 data-cx="359c365f69f294fda">
+                            </div>
+                        </div>
+                     </div>
+                 </div>
+            </div>
+            
+             <!-- EduTube -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.2s;">
+                 <button id="edutube-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">EduTube</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                 <div id="edutube-content" class="px-6 pb-6 hidden space-y-4">
+                     <form id="edutube-form" class="flex flex-col sm:flex-row gap-2">
+                         <input type="text" id="edutube-input" placeholder="What do you want to learn about?" class="w-full px-4 py-2 rounded-md input-field" required>
+                         <button type="submit" id="edutube-button" class="px-6 py-2 text-white font-semibold rounded-md shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                             <span>Find Video</span>
+                         </button>
+                     </form>
+                    <div id="edutube-filters" class="flex flex-wrap gap-2"></div>
+                      <div id="edutube-output" class="p-4 rounded-md grid gap-4 md:grid-cols-2 lg:grid-cols-4 min-h-[100px]" style="background-color: var(--input-bg-color);">
+                         <p class="opacity-60 md:col-span-2 lg:col-span-4">Videos will appear here...</p>
+                      </div>
+                 </div>
+            </div>
+
+            <!-- AI Question Generator -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.3s;">
+                <button id="question-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">AI Question Generator</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="question-content" class="px-6 pb-6 hidden space-y-4">
+                     <div class="flex border-b" style="border-color: var(--input-border-color);">
+                         <button id="q-tab-manual" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">Manual Entry</button>
+                         <button id="q-tab-blueprint" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">From Blueprint</button>
+                     </div>
+                    <form id="question-form" class="pt-4">
+                        <div id="q-manual-section" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Standard Inputs -->
+                            <div>
+                                <label for="q-subject" class="block text-sm font-medium">Subject</label>
+                                <input type="text" id="q-subject" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Physics">
+                            </div>
+                            <div>
+                                <label for="q-topic" class="block text-sm font-medium">Topic</label>
+                                <input type="text" id="q-topic" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Laws of Motion">
+                            </div>
+                            <div>
+                                <label for="q-count" class="block text-sm font-medium">Number of Questions</label>
+                                <input type="number" id="q-count" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., 10" min="1">
+                            </div>
+                            <div>
+                                <label for="q-marks" class="block text-sm font-medium">Total Marks</label>
+                                <input type="number" id="q-marks" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., 50" min="1">
+                            </div>
+                            <div>
+                                <label for="q-type" class="block text-sm font-medium">Question Type</label>
+                                <select id="q-type" class="w-full px-3 py-2 mt-1 rounded-md input-field">
+                                    <option value="a mix of all">Mix of All</option>
+                                    <option value="Multiple Choice Questions">MCQs</option>
+                                    <option value="Short Answer">Short Answer</option>
+                                    <option value="Long Answer">Long Answer</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="q-level" class="block text-sm font-medium">Competency Level</label>
+                                <select id="q-level" class="w-full px-3 py-2 mt-1 rounded-md input-field">
+                                    <option value="Medium">Medium</option>
+                                    <option value="Easy">Easy</option>
+                                    <option value="Hard">Hard</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2">
+                                 <label for="q-board" class="block text-sm font-medium">Board</label>
+                                 <select id="q-board" class="w-full px-3 py-2 mt-1 rounded-md input-field">
+                                     <option value="NCERT">NCERT</option>
+                                     <option value="ICSE">ICSE</option>
+                                 </select>
+                            </div>
+
+                            <!-- Class 10/12 Specific Options -->
+                            <div id="board-exam-options" class="hidden sm:col-span-2 space-y-4">
+                                <div class="relative flex items-start">
+                                    <div class="flex h-6 items-center">
+                                        <input id="q-pyq" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                    </div>
+                                    <div class="ml-3 text-sm leading-6">
+                                        <label for="q-pyq" class="font-medium">Include Previous Year Questions (PYQs)</label>
+                                    </div>
+                                </div>
+                                 <div id="q-pyq-percentage-container" class="hidden space-y-2">
+                                    <label for="q-pyq-percentage" class="flex justify-between text-sm font-medium"><span>PYQ Percentage</span><span id="q-pyq-percentage-label">50%</span></label>
+                                    <input type="range" id="q-pyq-percentage" min="0" max="100" value="50" class="w-full">
+                                </div>
+
+                                <div class="relative flex items-start">
+                                    <div class="flex h-6 items-center">
+                                        <input id="q-sample" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                                    </div>
+                                    <div class="ml-3 text-sm leading-6">
+                                        <label for="q-sample" class="font-medium">Include Sample Paper Questions</label>
+                                    </div>
+                                </div>
+                                 <div id="q-sample-percentage-container" class="hidden space-y-2">
+                                    <label for="q-sample-percentage" class="flex justify-between text-sm font-medium"><span>Sample Paper Percentage</span><span id="q-sample-percentage-label">50%</span></label>
+                                    <input type="range" id="q-sample-percentage" min="0" max="100" value="50" class="w-full">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Blueprint Section -->
+                        <div id="q-blueprint-section" class="hidden sm:col-span-2 space-y-4">
+                            <div>
+                                <label for="q-blueprint" class="block text-sm font-medium">Upload or Paste Blueprint</label>
+                                <textarea id="q-blueprint" rows="4" class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Chapter 1: 5 marks (1 MCQ, 1 Short), Chapter 2: 10 marks..."></textarea>
+                                <input type="file" id="q-blueprint-upload" accept=".pdf,.png,.jpg,.jpeg,.txt" class="w-full mt-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                            </div>
+                        </div>
+                        
+                        <!-- Extra Input & Submit Button -->
+                        <div class="sm:col-span-2 space-y-4">
+                            <div>
+                                <label for="q-extra-input" class="block text-sm font-medium">Optional: Any Extra Instructions</label>
+                                <textarea id="q-extra-input" rows="2" class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Focus more on application-based questions."></textarea>
+                            </div>
+                            <button type="submit" id="question-button" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                               <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                               <span>Generate Questions</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div id="question-result" class="p-4 rounded-md min-h-[100px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button id="export-pdf-btn" class="hidden w-full py-2.5 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 transition-colors">Export to PDF</button>
+                        <button id="check-answer-btn" class="hidden w-full py-2.5 bg-blue-500 text-white font-semibold rounded-lg shadow-md hover:bg-blue-600 transition-colors">Check My Answer</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Notes Maker -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.4s;">
+                <button id="notes-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">AI Notes Maker</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="notes-content" class="px-6 pb-6 hidden space-y-4">
+                    <p class="text-sm opacity-80">Upload your chapter PDF and let the AI create organized notes for you.</p>
+                    <div>
+                        <label for="notes-pdf-upload" class="block text-sm font-medium mb-1">Upload Chapter (PDF)</label>
+                        <input type="file" id="notes-pdf-upload" accept=".pdf" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                    </div>
+                    <div id="notes-pdf-status" class="p-3 rounded-md text-sm hidden" style="background-color: var(--input-bg-color);">
+                        No PDF uploaded.
+                    </div>
+                    <div id="notes-buttons" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button data-note-type="detailed" class="note-type-btn w-full py-2 px-3 text-sm font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity" style="background-color: var(--primary-color); color: white;">Detailed Notes</button>
+                        <button data-note-type="mindmap" class="note-type-btn w-full py-2 px-3 text-sm font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity" style="background-color: var(--primary-color); color: white;">Mind Map</button>
+                        <button data-note-type="short" class="note-type-btn w-full py-2 px-3 text-sm font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity" style="background-color: var(--primary-color); color: white;">Short Notes</button>
+                        <button data-note-type="summary" class="note-type-btn w-full py-2 px-3 text-sm font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity" style="background-color: var(--primary-color); color: white;">Quick Summary</button>
+                    </div>
+                     <div id="notes-result" class="p-4 rounded-md min-h-[100px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                     <button id="export-notes-pdf-btn" class="hidden w-full py-2.5 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 transition-colors">Export to PDF</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Student Helper Screen -->
+    <div id="student-helper-screen" class="hidden p-4 sm:p-6 lg:p-8">
+         <header class="screen-header mb-6">
+            <button id="back-to-main-btn-sh" class="py-2 px-4 font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity glassmorphism">
+                &larr; Back to Home
+            </button>
+            <h1 id="student-helper-title" class="text-2xl md:text-3xl font-bold">Student Helper</h1>
+        </header>
+        <main class="space-y-6">
+             <!-- AI Copy Evaluation -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden">
+                <button id="eval-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">AI Copy Evaluation</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="eval-content" class="px-6 pb-6 hidden space-y-4">
+                    <div class="flex border-b" style="border-color: var(--input-border-color);">
+                        <button id="eval-tab-pdf" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">From PDF</button>
+                        <button id="eval-tab-blueprint" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">From Blueprint</button>
+                        <button id="eval-tab-normal" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">Manual</button>
+                    </div>
+                    <form id="eval-form" class="mt-4">
+                        <div id="eval-pdf-section">
+                             <div id="eval-context-display" class="p-3 mb-4 rounded-md text-sm" style="background-color: var(--input-bg-color);">
+                                Upload a question paper PDF to begin.
+                            </div>
+                            <div id="eval-pdf-upload-container">
+                                <label for="eval-pdf-upload" class="block text-sm font-medium mb-1">Upload Question Paper (PDF)</label>
+                                <input type="file" id="eval-pdf-upload" accept=".pdf" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div id="eval-blueprint-section" class="hidden">
+                             <label for="eval-blueprint-upload" class="block text-sm font-medium mb-1">Upload Blueprint (PDF, Image, or Text)</label>
+                             <input type="file" id="eval-blueprint-upload" accept=".pdf,.png,.jpg,.jpeg,.txt" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                        </div>
+
+                        <div id="eval-normal-section" class="hidden">
+                             <label for="eval-manual-questions" class="block text-sm font-medium mb-1">Paste Questions Here</label>
+                            <textarea id="eval-manual-questions" rows="4" class="w-full p-2 rounded-md input-field" placeholder="Paste the questions for your answer sheet here..."></textarea>
+                        </div>
+                        <div class="mt-4">
+                            <label for="eval-answer-image" class="block text-sm font-medium mb-1">Upload Your Answer Sheet (Image)</label>
+                            <input type="file" id="eval-answer-image" required accept="image/*" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                        </div>
+                        <button type="submit" id="eval-button" class="mt-4 w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                           <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                           <span>Evaluate My Answers</span>
+                        </button>
+                    </form>
+                    <div id="eval-result" class="p-4 rounded-md min-h-[100px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                </div>
+            </div>
+            <!-- AI Focus Tracker -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.05s;">
+                <button id="focus-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">AI Focus Tracker</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="focus-content" class="px-6 pb-6 hidden space-y-4">
+                    <p class="text-sm opacity-80">Start a secure focus session with AI attention checks and distraction detection. We never record or store video - only anonymous focus metrics.</p>
+                    <details class="text-xs opacity-80 rounded-lg p-3" style="background-color: var(--input-bg-color);">
+                        <summary class="font-semibold cursor-pointer">Feature Overview</summary>
+                        <div class="mt-2 space-y-2">
+                            <p><strong>Purpose:</strong> ensure real concentration, reduce distractions, and build disciplined study habits.</p>
+                            <p><strong>How it works:</strong> fullscreen focus mode + tab/app change detection + camera-based attention checks.</p>
+                            <p><strong>Metrics:</strong> focus time, distraction time, and a 0-100 focus score.</p>
+                            <p><strong>Privacy:</strong> no video recording or storage - only numeric focus stats are kept.</p>
+                        </div>
+                    </details>
+
+                    <div class="focus-status">
+                        <span id="focus-indicator" class="focus-indicator"></span>
+                        <div>
+                            <p class="font-semibold" id="focus-status-text">Session idle</p>
+                            <p class="text-xs opacity-70" id="focus-reason-text">Start a session to begin tracking.</p>
+                        </div>
+                    </div>
+
+                    <div class="focus-metrics">
+                        <div class="focus-metric">
+                            <span id="focus-time">00:00</span>
+                            Focus Time
+                        </div>
+                        <div class="focus-metric">
+                            <span id="focus-distraction-time">00:00</span>
+                            Distraction Time
+                        </div>
+                        <div class="focus-metric">
+                            <span id="focus-score">0</span>
+                            Focus Score
+                        </div>
+                    </div>
+
+                    <div class="focus-tracker-grid">
+                        <div class="focus-video-wrap">
+                            <video id="focus-video" autoplay playsinline muted></video>
+                            <div id="focus-overlay">
+                                <span id="focus-overlay-text">Camera off</span>
+                                <span id="focus-overlay-hint">AI focus check</span>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-2 text-sm font-semibold">
+                                <input id="focus-strict-toggle" type="checkbox" class="h-4 w-4 rounded border-gray-300" checked>
+                                Strict lock mode (detects tab/app switching)
+                            </label>
+                            <label class="flex items-center gap-2 text-sm font-semibold">
+                                <input id="focus-fullscreen-toggle" type="checkbox" class="h-4 w-4 rounded border-gray-300" checked>
+                                Auto fullscreen focus mode
+                            </label>
+                            <label class="flex items-center gap-2 text-sm font-semibold">
+                                <input id="focus-ai-toggle" type="checkbox" class="h-4 w-4 rounded border-gray-300" checked>
+                                AI focus coach (periodic snapshots)
+                            </label>
+                            <p class="text-xs opacity-70">Camera angle tip: keep your face and notebook visible in the frame for accurate focus checks.</p>
+                            <p class="text-xs opacity-70">Note: Web browsers cannot fully block Alt+Tab or OS-level app switching, but EduVerse detects exits and pauses focus time.</p>
+                            <p class="text-xs opacity-70">Privacy: No video is recorded or stored. Snapshots are analyzed for focus only, then discarded.</p>
+                        </div>
+                    </div>
+
+                    <div class="focus-actions">
+                        <button id="focus-start-btn" class="px-4 py-2 text-white font-semibold rounded-lg shadow-md" style="background-color: var(--primary-color);">Start Session</button>
+                        <button id="focus-pause-btn" class="px-4 py-2 text-white font-semibold rounded-lg shadow-md hidden" style="background-color: #f97316;">Pause</button>
+                        <button id="focus-end-btn" class="px-4 py-2 text-white font-semibold rounded-lg shadow-md hidden" style="background-color: #ef4444;">End Session</button>
+                        <button id="focus-calibrate-btn" class="px-4 py-2 font-semibold rounded-lg shadow-md" style="background-color: #0ea5e9; color: #fff;">Run Calibration</button>
+                    </div>
+
+                    <div id="focus-ai-status" class="text-xs opacity-70">AI coach idle.</div>
+                    <div id="focus-ai-tip" class="p-3 rounded-md text-sm hidden" style="background-color: var(--input-bg-color);"></div>
+                    <div id="focus-summary" class="p-4 rounded-md hidden whitespace-pre-wrap" style="background-color: var(--input-bg-color);"></div>
+                </div>
+            </div>
+            <!-- Personal Study Scheduler -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.1s;">
+                 <button id="scheduler-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">Personal Study Scheduler</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                 <div id="scheduler-content" class="px-6 pb-6 hidden space-y-4">
+                     <div class="flex border-b" style="border-color: var(--input-border-color);">
+                         <button id="scheduler-tab-regular" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">Regular Schedule</button>
+                         <button id="scheduler-tab-exam" class="tab-btn flex-1 py-2 text-sm font-semibold border-b-2" style="border-color: transparent;">Exam Schedule</button>
+                     </div>
+
+                    <!-- Regular Scheduler Form -->
+                    <form id="regular-scheduler-form" class="space-y-4 pt-4">
+                        <div>
+                            <label for="rs-subjects" class="block text-sm font-medium">Subjects to Study</label>
+                            <input type="text" id="rs-subjects" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Math, Physics, Chemistry, English">
+                        </div>
+                        <div>
+                            <label for="rs-main-subjects" class="block text-sm font-medium">Main Subjects (Need More Time)</label>
+                            <input type="text" id="rs-main-subjects" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Math, Physics">
+                        </div>
+                         <div class="flex items-center space-x-3">
+                            <input id="rs-from-now" type="checkbox" class="h-4 w-4 rounded border-gray-300">
+                            <label for="rs-from-now" class="text-sm font-medium">Start from now?</label>
+                        </div>
+                        <div id="rs-end-date-container" class="hidden">
+                            <label for="rs-end-time" class="block text-sm font-medium">Study Until (Today's Time)</label>
+                            <input type="time" id="rs-end-time" class="w-full px-3 py-2 mt-1 rounded-md input-field">
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input id="rs-recurring" type="checkbox" checked class="h-4 w-4 rounded border-gray-300">
+                            <label for="rs-recurring" class="text-sm font-medium">Make it a regular/weekly schedule?</label>
+                        </div>
+                        <div>
+                            <label for="rs-extra" class="block text-sm font-medium">Optional Instructions</label>
+                            <textarea id="rs-extra" rows="2" class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., I have coaching from 4 PM to 6 PM on weekdays."></textarea>
+                        </div>
+                        <button type="submit" id="rs-button" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Generate Schedule</span>
+                        </button>
+                    </form>
+
+                    <!-- Exam Scheduler Form -->
+                    <form id="exam-scheduler-form" class="hidden space-y-4 pt-4">
+                        <div>
+                            <label for="es-datesheet" class="block text-sm font-medium">Upload Datesheet (PDF, Image, or Text)</label>
+                             <input type="file" id="es-datesheet" required accept=".pdf,.txt,.png,.jpg,.jpeg" class="w-full mt-1 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300 hover:file:bg-blue-100 dark:hover:file:bg-blue-900/80 cursor-pointer">
+                        </div>
+                         <div>
+                            <label for="es-syllabus" class="block text-sm font-medium">Syllabus to Cover</label>
+                            <textarea id="es-syllabus" rows="3" required class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Physics: Ch 1-5, Math: Ch 1-8..."></textarea>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <input id="es-specific-subject-check" type="checkbox" class="h-4 w-4 rounded border-gray-300">
+                            <label for="es-specific-subject-check" class="text-sm font-medium">Focus on a specific subject?</label>
+                        </div>
+                        <div id="es-specific-subject-container" class="hidden">
+                            <label for="es-specific-subject" class="block text-sm font-medium">Which Subject?</label>
+                            <input type="text" id="es-specific-subject" class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., Physics">
+                        </div>
+                         <div>
+                            <label for="es-extra" class="block text-sm font-medium">Optional Instructions</label>
+                            <textarea id="es-extra" rows="2" class="w-full px-3 py-2 mt-1 rounded-md input-field" placeholder="e.g., I am weak in calculus."></textarea>
+                        </div>
+                        <button type="submit" id="es-button" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Generate Exam Schedule</span>
+                        </button>
+                    </form>
+                    
+                     <div id="scheduler-output" class="p-4 rounded-md min-h-[100px] whitespace-pre-wrap" style="background-color: var(--input-bg-color);">
+                        <p class="opacity-60">Your schedule will appear here...</p>
+                    </div>
+                 </div>
+            </div>
+            <!-- Stress Calculator -->
+            <div class="glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.2s;">
+                <button id="stress-calc-header" class="w-full p-6 text-left flex justify-between items-center">
+                    <h2 class="text-xl font-bold">Stress Calculator & Releaser</h2>
+                    <svg class="w-6 h-6 chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+                </button>
+                <div id="stress-calc-content" class="px-6 pb-6 hidden space-y-4">
+                    <!-- Step 1: Camera -->
+                    <div id="stress-step1-camera" class="space-y-4">
+                        <p class="text-sm opacity-80">Let's start by analyzing your facial expression for an initial stress assessment. Please allow camera access.</p>
+                        <div id="camera-container" class="relative w-full max-w-sm mx-auto h-64 rounded-md overflow-hidden" style="background-color: var(--input-bg-color);">
+                            <video id="camera-feed" class="w-full h-full object-cover" autoplay playsinline></video>
+                            <p id="camera-placeholder" class="absolute inset-0 flex items-center justify-center opacity-60">Camera feed will appear here.</p>
+                        </div>
+                        <canvas id="face-canvas" class="hidden"></canvas>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                             <button id="start-camera-btn" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                                Start Camera
+                            </button>
+                            <button id="capture-face-btn" class="w-full hidden py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: #16a34a;">
+                                <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                <span>Analyze Face</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Questionnaire -->
+                    <form id="stress-step2-questions" class="hidden space-y-4">
+                         <p class="text-sm opacity-80">Facial analysis complete. Now, please answer a few questions to help us understand your situation better.</p>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How would you rate your current academic workload?</label>
+                            <div class="flex justify-between text-xs opacity-70">
+                                <span>Low</span>
+                                <span>Medium</span>
+                                <span>High</span>
+                            </div>
+                            <input type="range" id="stress-q1" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How well have you been sleeping lately?</label>
+                             <div class="flex justify-between text-xs opacity-70">
+                                 <span>Poorly</span>
+                                 <span>Okay</span>
+                                 <span>Very Well</span>
+                            </div>
+                            <input type="range" id="stress-q2" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How often have you been feeling overwhelmed in the past week?</label>
+                             <div class="flex justify-between text-xs opacity-70">
+                                 <span>Rarely</span>
+                                 <span>Sometimes</span>
+                                 <span>Often</span>
+                            </div>
+                            <input type="range" id="stress-q3" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <button type="submit" id="calculate-stress-btn" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Get My Stress Score</span>
+                        </button>
+                    </form>
+
+                    <!-- Step 3: Result -->
+                    <div id="stress-step3-result" class="p-4 rounded-md min-h-[100px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+
+                </div>
+            </div>
+             <!-- Post-Evaluation Stress Form -->
+            <div id="stress-calc-after-eval" class="hidden glassmorphism rounded-2xl fade-in overflow-hidden" style="animation-delay: 0.1s;">
+                 <div class="p-6">
+                    <h2 class="text-xl font-bold">Post-Assignment Stress Check</h2>
+                     <form id="post-eval-stress-form" class="space-y-4 pt-4">
+                         <p class="text-sm opacity-80">Let's reflect on the assignment you just completed. Your answers will help gauge your stress and confidence levels.</p>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How did you feel while working on this assignment?</label>
+                            <div class="flex justify-between text-xs opacity-70">
+                                <span>Confident</span>
+                                <span>Okay</span>
+                                <span>Stressed</span>
+                            </div>
+                            <input type="range" id="post-eval-q1" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How difficult did you find the questions?</label>
+                             <div class="flex justify-between text-xs opacity-70">
+                                 <span>Easy</span>
+                                 <span>Challenging</span>
+                                 <span>Very Hard</span>
+                            </div>
+                            <input type="range" id="post-eval-q2" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <div>
+                            <label class="block text-sm font-medium mb-2">How satisfied are you with your performance, regardless of the score?</label>
+                             <div class="flex justify-between text-xs opacity-70">
+                                 <span>Not Satisfied</span>
+                                 <span>Neutral</span>
+                                 <span>Very Satisfied</span>
+                            </div>
+                            <input type="range" id="post-eval-q3" min="1" max="5" value="3" class="w-full">
+                        </div>
+                         <button type="submit" id="post-eval-stress-btn" class="w-full py-2.5 text-white font-semibold rounded-lg shadow-md flex items-center justify-center" style="background-color: var(--primary-color);">
+                            <svg class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                            <span>Get Stress Score</span>
+                        </button>
+                    </form>
+                    <div id="post-eval-stress-result" class="p-4 mt-4 rounded-md min-h-[100px] whitespace-pre-wrap hidden" style="background-color: var(--input-bg-color);"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- NASA Modal -->
+    <div id="nasa-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 modal-overlay opacity-0 pointer-events-none">
+        <div class="w-full max-w-4xl max-h-[90vh] rounded-2xl glassmorphism p-6 flex flex-col gap-4 modal-content scale-95 opacity-0">
+             <div class="flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold"></h3>
+                <button id="close-modal-btn" class="text-2xl hover:opacity-75">&times;</button>
+            </div>
+            <img id="modal-image" src="" alt="Full size NASA APOD" class="w-full h-auto object-contain rounded-lg max-h-[50vh]">
+            <p id="modal-explanation" class="overflow-y-auto text-base no-scrollbar"></p>
+        </div>
+    </div>
+
+    <!-- Post-Evaluation Stress Modal -->
+    <div id="post-eval-stress-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 modal-overlay opacity-0 pointer-events-none hidden">
+        <div class="w-full max-w-sm rounded-2xl glassmorphism p-6 flex flex-col gap-4 modal-content scale-95 opacity-0">
+             <div class="text-center">
+                <h3 class="text-xl font-bold">Evaluation Complete!</h3>
+                <p class="mt-2 text-sm opacity-80">Would you like to analyze your stress level related to this assignment for insights on your learning process?</p>
+            </div>
+            <div class="flex gap-4 mt-4">
+                 <button id="analyze-stress-no-btn" class="w-full py-2 px-4 font-semibold rounded-lg shadow-md hover:opacity-90 transition-opacity glassmorphism">No, Thanks</button>
+                 <button id="analyze-stress-yes-btn" class="w-full py-2 px-4 text-white font-semibold rounded-lg shadow-md" style="background-color: var(--primary-color);">Yes, Analyze</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Idol Chat Button -->
+    <button id="chat-bubble" class="fixed bottom-8 right-8 bg-blue-600 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-blue-700 transition-transform transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-blue-300 hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v8a1 1 0 01-1 1h-2.586l-1.707 1.707A1 1 0 0111 14.414V13H4a1 1 0 01-1-1V4z" />
+            <path d="M8 7a1 1 0 100-2 1 1 0 000 2zM12 7a1 1 0 100-2 1 1 0 000 2zM16 7a1 1 0 100-2 1 1 0 000 2z" />
+        </svg>
+    </button>
+
+    <!-- Idol Chat Window -->
+    <div id="idol-chat-window" class="fixed bottom-28 right-8 w-[90vw] max-w-md h-[70vh] max-h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col fade-in hidden dark:bg-gray-800 dark:text-white">
+        <div id="idol-chat-header" class="bg-blue-600 text-white p-4 rounded-t-2xl flex justify-between items-center">
+            <h3 class="font-semibold text-lg" id="idol-header-title">Chat with your Idol</h3>
+            <button id="close-idol-chat" class="text-white hover:text-blue-200 text-2xl font-bold">&times;</button>
+        </div>
+
+        <div id="idol-chat-messages" class="flex-1 p-4 overflow-y-auto chat-messages">
+            <!-- Messages will be appended here -->
+        </div>
+        
+        <div id="idol-typing-indicator" class="px-4 py-2 text-sm text-gray-500 hidden dark:text-gray-400">
+             <span id="idol-typing-indicator-text"></span>
+        </div>
+
+        <div id="idol-chat-input-area" class="p-4 border-t border-gray-200 dark:border-gray-700">
+            <div class="flex items-center space-x-2">
+                <input type="text" id="idol-chat-input" placeholder="Type your message..." class="flex-1 px-3 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                <button id="idol-send-btn" class="bg-blue-600 text-white rounded-full w-10 h-10 flex items-center justify-center hover:bg-blue-700 disabled:bg-blue-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. LOCKED FEATURE POPUP -->
+    <div id="locked-feature-modal" class="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden">
+        <div class="bg-white dark:bg-gray-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl relative overflow-hidden">
+            <!-- Gold Glow Background -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-orange-500 to-yellow-400"></div>
+            
+            <div class="mb-4 mt-2">
+                <span class="text-5xl">👑</span>
+            </div>
+            <h3 class="text-2xl font-extrabold text-gray-900 dark:text-white mb-2">Premium Feature</h3>
+            <p class="text-gray-500 text-sm mb-6">This tool is available in the <span id="required-plan-name" class="font-bold text-indigo-600">Pro Plan</span>.</p>
+            
+            <div class="space-y-3">
+                <button onclick="window.location.href='https://eduverse-prem-op-page.edgeone.app'" class="w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/30 transition-all">
+                    Get Premium Now
+                </button>
+                <button onclick="document.getElementById('locked-feature-modal').classList.add('hidden')" class="w-full py-3 rounded-xl font-bold text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all">
+                    Maybe Later
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SUCCESS POPUP -->
+    <div id="congrats-modal" class="fixed inset-0 z-[140] flex items-center justify-center p-4 bg-black/90 hidden">
+        <div class="text-center animate-bounce-in">
+            <h1 class="text-6xl mb-4">🎉</h1>
+            <h2 class="text-4xl font-black text-white mb-2">You're Premium!</h2>
+            <p class="text-xl text-yellow-300 font-medium">Welcome to the elite circle.</p>
+            <button onclick="location.reload()" class="mt-8 px-8 py-3 bg-white text-black font-bold rounded-full hover:bg-yellow-400 transition-colors">
+                Start Learning
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. PREMIUM DETAILS MODAL -->
+    <!-- PROFESSIONAL PREMIUM DETAILS MODAL -->
+    <div id="premium-details-modal" class="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden">
+        <div class="premium-modal-content dark:premium-modal-content.dark rounded-2xl max-w-md w-full overflow-hidden shadow-2xl" style="animation: slideUp 0.4s ease-out;">
+            <!-- Header with Close -->
+            <div class="relative p-6 pb-8">
+                <button onclick="document.getElementById('premium-details-modal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-gray-600 dark:text-gray-300 text-xl font-bold">�-</button>
+                <h2 class="modal-header text-3xl font-extrabold mb-2">Premium Account</h2>
+                <p id="pd-plan-name" class="text-sm font-semibold text-gray-600 dark:text-gray-400">Plan: Quick Revision</p>
+            </div>
+
+            <!-- Plan Details Grid -->
+            <div class="px-6 pb-6 space-y-4">
+                <!-- Plan Name Detail -->
+                <div class="plan-detail-section">
+                    <label class="detail-label">📋 Current Plan</label>
+                    <div class="detail-value" id="pd-plan-display">Quick Revision</div>
+                    <div class="detail-subtitle">Your active subscription</div>
+                </div>
+
+                <!-- Premium Code Detail -->
+                <div class="plan-detail-section">
+                    <label class="detail-label">🔐 Premium Code</label>
+                    <div class="flex items-center justify-between mt-3 gap-2">
+                        <div id="pd-code" class="font-mono text-lg font-bold flex-1 break-all text-gray-800 dark:text-gray-200 bg-white/50 dark:bg-gray-800/50 px-3 py-2 rounded-lg">-</div>
+                        <button onclick="copyPDCode()" class="copy-btn flex-shrink-0 whitespace-nowrap">Copy</button>
+                    </div>
+                </div>
+
+                <!-- Expiry Detail -->
+                <div class="plan-detail-section">
+                    <label class="detail-label">📅 Expires On</label>
+                    <div class="detail-value" id="pd-expiry">-</div>
+                    <div class="detail-subtitle" id="pd-validity-msg">Check your email for details</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="pt-4 space-y-3 border-t border-gray-200 dark:border-gray-700">
+                    <button id="pd-upgrade" class="upgrade-btn w-full py-4">⬆️ Upgrade Plan</button>
+                    <button onclick="document.getElementById('premium-details-modal').classList.add('hidden')" class="w-full py-3 px-4 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-semibold rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Tour -->
+    <div id="tour-overlay">
+        <div id="tour-card">
+            <h3 id="tour-title" class="text-lg font-bold">Welcome to EduVerse</h3>
+            <p id="tour-body" class="text-sm opacity-80 mt-2">Let us show you around.</p>
+            <div class="tour-actions">
+                <button id="tour-skip" class="tour-btn">Skip</button>
+                <button id="tour-next" class="tour-btn primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
+
